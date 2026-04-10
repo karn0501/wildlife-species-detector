@@ -15,6 +15,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
+- **AI**: OpenAI via Replit AI Integrations (gpt-5.2 with vision for species detection)
 
 ## Key Commands
 
@@ -25,3 +26,30 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## IBIS Wildlife Species Identifier
+
+A React web app for detecting and classifying wildlife species from the Indian subcontinent via image upload.
+
+### Taxonomic Groups Supported (IBIS Portal)
+- Mammals
+- Reptiles
+- Insects
+- Birds
+- Amphibians
+- Arachnids
+
+### Special Cases
+- **Human detected**: Returns "Homo sapiens" classification
+- **Not in IBIS records**: Species outside Indian subcontinent or unrecognized subjects shown with "Not in Records" status
+
+### Architecture
+- **Frontend**: `artifacts/ibis-identifier/` — React + Vite, dark theme UI matching IBIS portal style
+- **Backend**: `artifacts/api-server/` — Express 5 API server
+- **AI**: OpenAI gpt-5.2 vision model via Replit AI Integrations (no API key needed)
+- **API Endpoint**: `POST /api/species/detect` — multipart/form-data with image file
+
+### API Contract
+- `POST /api/species/detect` — Upload image, returns detected species with: common name, scientific name, taxonomic group, confidence score, IBIS status, habitat, conservation status, description
+- Supports multiple detections in a single image
+- Returns `imageAnalysisSummary` and `processingTime`

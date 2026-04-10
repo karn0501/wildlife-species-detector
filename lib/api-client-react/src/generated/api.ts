@@ -5,18 +5,26 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  DetectSpeciesBody,
+  ErrorResponse,
+  HealthStatus,
+  SpeciesDetectionResult,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +107,92 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Analyzes an uploaded image and returns detected species from the IBIS portal taxonomic groups (Mammals, Reptiles, Insects, Birds, Amphibians, Arachnids) for the Indian subcontinent
+ * @summary Detect and classify species in an image
+ */
+export const getDetectSpeciesUrl = () => {
+  return `/api/species/detect`;
+};
+
+export const detectSpecies = async (
+  detectSpeciesBody: DetectSpeciesBody,
+  options?: RequestInit,
+): Promise<SpeciesDetectionResult> => {
+  const formData = new FormData();
+  formData.append(`image`, detectSpeciesBody.image);
+
+  return customFetch<SpeciesDetectionResult>(getDetectSpeciesUrl(), {
+    ...options,
+    method: "POST",
+    body: formData,
+  });
+};
+
+export const getDetectSpeciesMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof detectSpecies>>,
+    TError,
+    { data: BodyType<DetectSpeciesBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof detectSpecies>>,
+  TError,
+  { data: BodyType<DetectSpeciesBody> },
+  TContext
+> => {
+  const mutationKey = ["detectSpecies"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof detectSpecies>>,
+    { data: BodyType<DetectSpeciesBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return detectSpecies(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DetectSpeciesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof detectSpecies>>
+>;
+export type DetectSpeciesMutationBody = BodyType<DetectSpeciesBody>;
+export type DetectSpeciesMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Detect and classify species in an image
+ */
+export const useDetectSpecies = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof detectSpecies>>,
+    TError,
+    { data: BodyType<DetectSpeciesBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof detectSpecies>>,
+  TError,
+  { data: BodyType<DetectSpeciesBody> },
+  TContext
+> => {
+  return useMutation(getDetectSpeciesMutationOptions(options));
+};

@@ -6,4 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./detectedSpecies";
+export * from "./detectedSpeciesIbisStatus";
+export * from "./detectedSpeciesTaxonomicGroup";
+export * from "./detectSpeciesBody";
+export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./speciesDetectionResult";

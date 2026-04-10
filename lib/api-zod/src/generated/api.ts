@@ -14,3 +14,61 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Analyzes an uploaded image and returns detected species from the IBIS portal taxonomic groups (Mammals, Reptiles, Insects, Birds, Amphibians, Arachnids) for the Indian subcontinent
+ * @summary Detect and classify species in an image
+ */
+export const DetectSpeciesBody = zod.object({
+  image: zod
+    .instanceof(File)
+    .describe("Image file (JPEG, JPG, PNG) up to 200MB"),
+});
+
+export const DetectSpeciesResponse = zod.object({
+  detections: zod.array(
+    zod.object({
+      commonName: zod.string().describe("Common name of the species"),
+      scientificName: zod
+        .string()
+        .describe("Scientific name (binomial nomenclature)"),
+      taxonomicGroup: zod
+        .enum([
+          "Mammal",
+          "Reptile",
+          "Insect",
+          "Bird",
+          "Amphibian",
+          "Arachnid",
+          "Human",
+          "Unknown",
+        ])
+        .describe("Taxonomic classification"),
+      confidence: zod.number().describe("Confidence score between 0 and 1"),
+      ibisStatus: zod
+        .enum(["found", "not_in_record"])
+        .describe("Whether the species is in the IBIS portal records"),
+      description: zod
+        .string()
+        .nullish()
+        .describe("Brief description of the species"),
+      habitat: zod
+        .string()
+        .nullish()
+        .describe("Typical habitat in Indian subcontinent"),
+      conservationStatus: zod
+        .string()
+        .nullish()
+        .describe("IUCN conservation status if applicable"),
+    }),
+  ),
+  totalDetected: zod
+    .number()
+    .describe("Total number of species\/entities detected"),
+  imageAnalysisSummary: zod
+    .string()
+    .describe("Overall summary of what was found in the image"),
+  processingTime: zod
+    .number()
+    .describe("Time taken to process the image in milliseconds"),
+});
