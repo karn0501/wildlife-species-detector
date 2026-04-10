@@ -1,9 +1,8 @@
 import React, { useState, useRef, useCallback } from "react";
 import { useDetectSpecies } from "@workspace/api-client-react";
-import { DetectedSpecies } from "@workspace/api-zod/src/generated/types";
 import { UploadCloud, PawPrint, RefreshCw, AlertCircle, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -42,10 +41,8 @@ export default function Home() {
       const url = URL.createObjectURL(selectedFile);
       setPreviewUrl(url);
       
-      // Auto-submit
-      const formData = new FormData();
-      formData.append('image', selectedFile);
-      detectMutation.mutate({ data: formData as any });
+      // Auto-submit — pass the file directly; the hook builds FormData internally
+      detectMutation.mutate({ data: { image: selectedFile } });
     }
   };
 
@@ -183,7 +180,7 @@ export default function Home() {
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>Analysis Failed</AlertTitle>
             <AlertDescription>
-              {detectMutation.error?.error || "We couldn't process this image. Please try another one."}
+              {detectMutation.error?.message || "We couldn't process this image. Please try another one."}
             </AlertDescription>
             <Button variant="outline" size="sm" onClick={handleReset} className="mt-4 border-red-800 bg-red-950 hover:bg-red-900">
               Try Again
