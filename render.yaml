@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: wildlife-species-detector
+    runtime: python
+    buildCommand: pip install -r python-app/requirements.txt
+    startCommand: cd python-app && python main.py
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: AI_BACKEND
+        value: gemini
+      - key: PORT
+        value: 8080
+      - key: LOG_LEVEL
+        value: info
+      - key: RATE_LIMIT_RPM
+        value: 45
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OLLAMA_BASE_URL
+        value: http://localhost:11434
+      - key: OLLAMA_MODEL
+        value: llama3.2-vision
