@@ -1,5 +1,10 @@
 # 🦜 IBIS Wildlife Species Identifier
 
+[![CI](https://github.com/karn0501/IBIS-Species-Detector/actions/workflows/ci.yml/badge.svg)](https://github.com/karn0501/IBIS-Species-Detector/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-green.svg)](https://fastapi.tiangolo.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 AI-powered wildlife species detection and classification for the **Indian subcontinent**. Upload an image and instantly identify multiple species across **6 taxonomic groups** — Mammals, Birds, Reptiles, Insects, Amphibians, and Arachnids.
 
 Built with **FastAPI** + **Ollama** (local AI) for **unlimited, free** species detection with zero rate limits.
@@ -297,12 +302,6 @@ python -m pytest tests/test_parse_response.py -v
 pip install pytest-cov
 python -m pytest tests/ --cov=. --cov-report=term-missing
 ```
-
----
-
-## 🤝 Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, coding conventions, and PR guidelines.
 
 ---
 
